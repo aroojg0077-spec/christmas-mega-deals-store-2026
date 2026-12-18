@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -19,7 +18,8 @@ button{border:0;border-radius:7px;padding:12px 18px;background:#c51f35;color:whi
 section{padding:35px 5%}
 h2.section-title{text-align:center;color:#075b3b}
 .categories,.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px}
-.cat,.product{background:white;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 12px #0001}
+.cat,.product{background:white;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 12px #0001;cursor:pointer}
+.cat:hover{transform:scale(1.03);transition:0.2s}
 .cat{font-weight:bold}
 .product img{width:100%;height:155px;object-fit:cover;border-radius:8px}
 .product h3{font-size:17px}
@@ -33,6 +33,7 @@ footer{background:#073c2b;color:white;text-align:center;padding:25px}
 </style>
 </head>
 <body>
+
 <header>
 <h2>🎄 Christmas Mega Deals</h2>
 <nav>
@@ -49,6 +50,9 @@ footer{background:#073c2b;color:white;text-align:center;padding:25px}
 <p class="sale">SAVE UP TO 50% OFF</p>
 <a href="#products"><button>SHOP NOW 🎁</button></a>
 </div>
+
+<section>
+<h2 class="section-title">Shop By Category</h2>
 <div class="categories">
   <div class="cat" onclick="filterCategory('Fashion')">👕<p>Fashion</p></div>
   <div class="cat" onclick="filterCategory('Shoes & Bags')">👟<p>Shoes & Bags</p></div>
@@ -57,12 +61,11 @@ footer{background:#073c2b;color:white;text-align:center;padding:25px}
   <div class="cat" onclick="filterCategory('Home')">🏠<p>Home</p></div>
   <div class="cat" onclick="filterCategory('Gifts & Toys')">🎁<p>Gifts & Toys</p></div>
 </div>
-<section>
-</div>
 </section>
 
 <section id="products">
-<h2 class="section-title">🔥 Christmas Best Deals</h2><div style="text-align:center; margin-bottom:15px;">
+<h2 class="section-title">🔥 Christmas Best Deals</h2>
+<div style="text-align:center; margin-bottom:15px;">
   <button onclick="showAll()">Show All Products</button>
 </div>
 <div class="products" id="productList"></div>
@@ -91,19 +94,35 @@ const products = [
   {name:"Christmas Gift Box", price:14.99, old:24.99, cat:"Gifts & Toys", img:"https://images.unsplash.com/photo-1513201099705-a9746e1e201f?w=500"}
 ];
 
-// Cart load from localStorage (refresh hone par bhi save rahega)
 let cart = JSON.parse(localStorage.getItem("xmasCart")) || [];
 
-const list = document.getElementById("productList");
-list.innerHTML = products.map((p, i) => `
-  <div class="product">
-    <img src="${p.img}" alt="${p.name}">
-    <h3>${p.name}</h3>
-    <small>${p.cat}</small>
-    <p><span class="price">$${p.price.toFixed(2)}</span> <span class="old">$${p.old.toFixed(2)}</span></p>
-    <button onclick="addToCart(${i})">Add to Cart</button>
-  </div>
-`).join("");
+function renderProducts(items) {
+  document.getElementById("productList").innerHTML = items.map((p) => {
+    let originalIndex = products.findIndex(orig => orig.name === p.name);
+    return `
+    <div class="product">
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <small>${p.cat}</small>
+      <p><span class="price">$${p.price.toFixed(2)}</span> <span class="old">$${p.old.toFixed(2)}</span></p>
+      <button onclick="addToCart(${originalIndex})">Add to Cart</button>
+    </div>`;
+  }).join("");
+}
+
+function filterCategory(cat) {
+  let filtered = products.filter(p => p.cat === cat);
+  if (filtered.length === 0) {
+    document.getElementById("productList").innerHTML = `<p style="text-align:center; grid-column:1/-1;">Is category mein abhi koi product nahi hai.</p>`;
+  } else {
+    renderProducts(filtered);
+  }
+  document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+}
+
+function showAll() {
+  renderProducts(products);
+}
 
 function saveCart() {
   localStorage.setItem("xmasCart", JSON.stringify(cart));
@@ -126,7 +145,6 @@ function renderCart() {
   const totalEl = document.getElementById("total");
   const cartLink = document.getElementById("cartLink");
 
-  // Header count update
   let totalQty = cart.reduce((s, p) => s + p.qty, 0);
   cartLink.textContent = "Cart 🛒 (" + totalQty + ")";
 
@@ -170,14 +188,8 @@ function checkout() {
     alert("Please add a product first.");
     return;
   }
-923025782771
-  // ⚠️ 923025782771.YAHAN APNA WHATSAPP NUMBER LIKHEIN (Country code ke sath, bina + ke)
-  const phone = "923025782771"; // <-- APNA NUMBER YAHAN BADLEIN
-923025782771
-  if (phone === "923025782771") {923025782771
-    alert("Store owner: Apna WhatsApp number code mein 'const phone' ki jagah likhein.923025782771");
-    return
-  }
+
+  const phone = "923025782771"; // Aapka WhatsApp Number
 
   let total = cart.reduce((s, p) => s + p.price * p.qty, 0);
   let msg = "🎄 *Christmas Mega Deals Order* 🎄\n\n";
@@ -187,41 +199,8 @@ function checkout() {
   window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(msg), "_blank");
 }
 
-// Page load par cart dikhayein
+renderProducts(products);
 renderCart();
 </script>
 </body>
 </html>
-function filterCategory(cat) {
-  // Products ko filter karein
-  let filtered = products.filter(p => p.cat === cat);
-  
-  // Agar koi product is category mein nahi hai
-  if (filtered.length === 0) {
-    document.getElementById("productList").innerHTML = `<p style="text-align:center;">Is category mein abhi koi product nahi hai.</p>`;
-  } else {
-    document.getElementById("productList").innerHTML = filtered.map((p) => {
-      let originalIndex = products.findIndex(orig => orig.name === p.name);
-      return `
-      <div class="product">
-        <img src="${p.img}" alt="${p.name}">
-        <h3>${p.name}</h3>
-        <small>${p.cat}</small>
-        <p><span class="price">$${p.price.toFixed(2)}</span> <span class="old">$${p.old.toFixed(2)}</span></p>
-        <button onclick="addToCart(${originalIndex})">Add to Cart</button>
-      </div>`;
-    }).join("");
-  }
-  
-  // Products section par scroll kar jayein
-  document.getElementById("products").scrollIntoView({ behavior: "smooth" });
-}function showAll() {
-  document.getElementById("productList").innerHTML = products.map((p, i) => `
-    <div class="product">
-      <img src="${p.img}" alt="${p.name}">
-      <h3>${p.name}</h3>
-      <small>${p.cat}</small>
-      <p><span class="price">$${p.price.toFixed(2)}</span> <span class="old">$${p.old.toFixed(2)}</span></p>
-      <button onclick="addToCart(${i})">Add to Cart</button>
-    </div>`).join("");
-}
