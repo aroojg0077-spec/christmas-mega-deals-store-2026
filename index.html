@@ -58,19 +58,13 @@ footer{background:#073c2b;color:white;text-align:center;padding:25px}
   <div class="cat" onclick="filterCategory('Gifts & Toys')">🎁<p>Gifts & Toys</p></div>
 </div>
 <section>
-<h2 class="section-title">Shop By Category</h2>
-<div class="categories">
-<div class="cat">👕<p>Fashion</p></div>
-<div class="cat">👟<p>Shoes & Bags</p></div>
-<div class="cat">📱<p>Electronics</p></div>
-<div class="cat">💄<p>Beauty</p></div>
-<div class="cat">🏠<p>Home</p></div>
-<div class="cat">🎁<p>Gifts & Toys</p></div>
 </div>
 </section>
 
 <section id="products">
-<h2 class="section-title">🔥 Christmas Best Deals</h2>
+<h2 class="section-title">🔥 Christmas Best Deals</h2><div style="text-align:center; margin-bottom:15px;">
+  <button onclick="showAll()">Show All Products</button>
+</div>
 <div class="products" id="productList"></div>
 </section>
 
@@ -198,3 +192,36 @@ renderCart();
 </script>
 </body>
 </html>
+function filterCategory(cat) {
+  // Products ko filter karein
+  let filtered = products.filter(p => p.cat === cat);
+  
+  // Agar koi product is category mein nahi hai
+  if (filtered.length === 0) {
+    document.getElementById("productList").innerHTML = `<p style="text-align:center;">Is category mein abhi koi product nahi hai.</p>`;
+  } else {
+    document.getElementById("productList").innerHTML = filtered.map((p) => {
+      let originalIndex = products.findIndex(orig => orig.name === p.name);
+      return `
+      <div class="product">
+        <img src="${p.img}" alt="${p.name}">
+        <h3>${p.name}</h3>
+        <small>${p.cat}</small>
+        <p><span class="price">$${p.price.toFixed(2)}</span> <span class="old">$${p.old.toFixed(2)}</span></p>
+        <button onclick="addToCart(${originalIndex})">Add to Cart</button>
+      </div>`;
+    }).join("");
+  }
+  
+  // Products section par scroll kar jayein
+  document.getElementById("products").scrollIntoView({ behavior: "smooth" });
+}function showAll() {
+  document.getElementById("productList").innerHTML = products.map((p, i) => `
+    <div class="product">
+      <img src="${p.img}" alt="${p.name}">
+      <h3>${p.name}</h3>
+      <small>${p.cat}</small>
+      <p><span class="price">$${p.price.toFixed(2)}</span> <span class="old">$${p.old.toFixed(2)}</span></p>
+      <button onclick="addToCart(${i})">Add to Cart</button>
+    </div>`).join("");
+}
